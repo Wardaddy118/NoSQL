@@ -1,0 +1,41 @@
+﻿@model LibraryNoSqlDemo.Models.Book
+
+@{
+    ViewData["Title"] = "Crear libro";
+}
+
+<h1>Crear libro</h1>
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label asp-for="Codigo" class="form-label">Código</label>
+        <input asp-for="Codigo" class="form-control" placeholder="Ejemplo: LIB-001" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Titulo" class="form-label">Título</label>
+        <input asp-for="Titulo" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Autor" class="form-label">Autor</label>
+        <input asp-for="Autor" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Categoria" class="form-label">Categoría</label>
+        <input asp-for="Categoria" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Estado" class="form-label">Estado</label>
+        <select asp-for="Estado" class="form-select">
+            <option value="Disponible">Disponible</option>
+            <option value="Prestado">Prestado</option>
+            <option value="Reservado">Reservado</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+</form>
