@@ -1,59 +1,70 @@
-﻿@model List<LibraryNoSqlDemo.Models.Book>
+@model List<LibraryNoSqlDemo.Models.Book>
 
 @{
-    ViewData["Title"] = "Libros";
+    ViewData["Title"] = "Catálogo de libros";
 }
 
-<h1>Libros</h1>
+<div class="page-header">
+    <h1>Catálogo de libros</h1>
+    <a asp-action="Create" class="btn-amber">
+        <span>＋</span> Nuevo libro
+    </a>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Crear nuevo libro</a>
-</p>
-
-<form asp-action="SearchByCode" method="get" class="row g-3 mb-4">
-    <div class="col-md-4">
-        <input type="text" name="codigo" class="form-control" placeholder="Buscar por código. Ej: LIB-001" />
-    </div>
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-outline-primary">Buscar</button>
-    </div>
+<form asp-action="SearchByCode" method="get" class="search-row">
+    <input type="text" name="codigo" placeholder="Buscar por código — ej: LIB-001" />
+    <button type="submit" class="btn-outline-ink">Buscar</button>
 </form>
 
 @if (TempData["SearchMessage"] != null)
 {
-    <div class="alert alert-warning">
-        @TempData["SearchMessage"]
+    <div class="lib-alert lib-alert-warning">
+        ⚠️ @TempData["SearchMessage"]
     </div>
 }
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Código</th>
-            <th>Título</th>
-            <th>Autor</th>
-            <th>Categoría</th>
-            <th>Estado</th>
-            <th>Fecha creación</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var book in Model)
-        {
+<div class="lib-card" style="padding: 0; overflow: hidden;">
+    <table class="lib-table">
+        <thead>
             <tr>
-                <td>@book.Codigo</td>
-                <td>@book.Titulo</td>
-                <td>@book.Autor</td>
-                <td>@book.Categoria</td>
-                <td>@book.Estado</td>
-                <td>@book.FechaCreacion.ToString("yyyy-MM-dd HH:mm")</td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@book.LibroId" class="btn btn-sm btn-info">Detalle</a>
-                    <a asp-action="Edit" asp-route-id="@book.LibroId" class="btn btn-sm btn-warning">Editar</a>
-                    <a asp-action="Delete" asp-route-id="@book.LibroId" class="btn btn-sm btn-danger">Eliminar</a>
-                </td>
+                <th>Código</th>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+                <th>Fecha creación</th>
+                <th></th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var book in Model)
+            {
+                <tr>
+                    <td><code style="font-size:0.8rem;color:var(--muted);">@book.Codigo</code></td>
+                    <td style="font-weight:500;">@book.Titulo</td>
+                    <td>@book.Autor</td>
+                    <td>@book.Categoria</td>
+                    <td>
+                        @{
+                            var badgeClass = book.Estado?.ToLower() switch {
+                                "disponible" => "badge-disponible",
+                                "prestado"   => "badge-prestado",
+                                "reservado"  => "badge-reservado",
+                                _            => ""
+                            };
+                        }
+                        <span class="badge-status @badgeClass">@book.Estado</span>
+                    </td>
+                    <td style="color:var(--muted);font-size:0.82rem;">@book.FechaCreacion.ToString("dd MMM yyyy")</td>
+                    <td>
+                        <div class="action-group">
+                            <a asp-action="Details" asp-route-id="@book.LibroId" class="btn-xs btn-xs-info">Ver</a>
+                            <a asp-action="Edit"    asp-route-id="@book.LibroId" class="btn-xs btn-xs-warning">Editar</a>
+                            <a asp-action="Delete"  asp-route-id="@book.LibroId" class="btn-xs btn-xs-danger">Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

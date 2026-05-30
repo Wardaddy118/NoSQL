@@ -1,43 +1,58 @@
-﻿@model LibraryNoSqlDemo.Models.Book
+@model LibraryNoSqlDemo.Models.Book
 
 @{
     ViewData["Title"] = "Editar libro";
 }
 
-<h1>Editar libro</h1>
+<div class="page-header">
+    <h1>Editar libro</h1>
+    <a asp-action="Index" class="btn-outline-ink">← Volver al catálogo</a>
+</div>
 
-<form asp-action="Edit" method="post">
-    <input type="hidden" asp-for="LibroId" />
+<div class="lib-card" style="max-width: 600px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="LibroId" />
 
-    <div class="mb-3">
-        <label asp-for="Codigo" class="form-label">Código</label>
-        <input asp-for="Codigo" class="form-control" />
-    </div>
+        <div class="form-field">
+            <label asp-for="Codigo">Código</label>
+            <input asp-for="Codigo" />
+            <span asp-validation-for="Codigo" style="color:var(--danger-red);font-size:0.8rem;"></span>
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="Titulo" class="form-label">Título</label>
-        <input asp-for="Titulo" class="form-control" />
-    </div>
+        <div class="form-field">
+            <label asp-for="Titulo">Título</label>
+            <input asp-for="Titulo" />
+            <span asp-validation-for="Titulo" style="color:var(--danger-red);font-size:0.8rem;"></span>
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="Autor" class="form-label">Autor</label>
-        <input asp-for="Autor" class="form-control" />
-    </div>
+        <div class="form-field">
+            <label asp-for="Autor">Autor</label>
+            <input asp-for="Autor" />
+            <span asp-validation-for="Autor" style="color:var(--danger-red);font-size:0.8rem;"></span>
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="Categoria" class="form-label">Categoría</label>
-        <input asp-for="Categoria" class="form-control" />
-    </div>
+        <div class="form-field">
+            <label asp-for="Categoria">Categoría</label>
+            <input asp-for="Categoria" />
+            <span asp-validation-for="Categoria" style="color:var(--danger-red);font-size:0.8rem;"></span>
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="Estado" class="form-label">Estado</label>
-        <select asp-for="Estado" class="form-select">
-            <option value="Disponible">Disponible</option>
-            <option value="Prestado">Prestado</option>
-            <option value="Reservado">Reservado</option>
-        </select>
-    </div>
+        <div class="form-field">
+            <label asp-for="Estado">Estado</label>
+            <select asp-for="Estado">
+                <option value="Disponible">Disponible</option>
+                <option value="Prestado">Prestado</option>
+                <option value="Reservado">Reservado</option>
+            </select>
+        </div>
 
-    <button type="submit" class="btn btn-primary">Actualizar</button>
-    <a asp-action="Index" class="btn btn-secondary">Volver</a>
-</form>
+        <div style="display:flex;gap:0.75rem;margin-top:1.75rem;">
+            <button type="submit" class="btn-amber">Actualizar libro</button>
+            <a asp-action="Index" class="btn-outline-ink">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

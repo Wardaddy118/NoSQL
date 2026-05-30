@@ -1,50 +1,427 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Biblioteca</title>
     <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/LibraryNoSqlDemo.styles.css" asp-append-version="true" />
+    <style>
+        :root {
+            --ink: #1a1410;
+            --parchment: #f5f0e8;
+            --cream: #faf7f2;
+            --amber: #c8892a;
+            --amber-light: #e8a84a;
+            --muted: #7a6e62;
+            --border: #ddd5c4;
+            --card-bg: #ffffff;
+            --danger-red: #b84040;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── NAV ── */
+        header {
+            background: var(--ink);
+            border-bottom: 3px solid var(--amber);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .navbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            width: 100%;
+            height: 64px;
+        }
+
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--cream) !important;
+            text-decoration: none;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .navbar-brand .brand-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--amber);
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.25rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: #bbb;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .nav-links a:hover {
+            color: var(--cream);
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* ── MAIN CONTAINER ── */
+        .page-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        /* ── CARDS ── */
+        .lib-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 12px rgba(26,20,16,0.06);
+            transition: box-shadow 0.2s;
+        }
+
+        .lib-card:hover { box-shadow: 0 4px 20px rgba(26,20,16,0.10); }
+
+        /* ── BUTTONS ── */
+        .btn-amber {
+            background: var(--amber);
+            color: #fff;
+            border: none;
+            padding: 0.55rem 1.4rem;
+            border-radius: 7px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 0.2s, transform 0.1s;
+            letter-spacing: 0.02em;
+        }
+        .btn-amber:hover { background: var(--amber-light); color: #fff; transform: translateY(-1px); }
+
+        .btn-outline-ink {
+            background: transparent;
+            color: var(--ink);
+            border: 1.5px solid var(--border);
+            padding: 0.5rem 1.2rem;
+            border-radius: 7px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .btn-outline-ink:hover { border-color: var(--ink); background: var(--parchment); color: var(--ink); }
+
+        .btn-ghost-danger {
+            background: transparent;
+            color: var(--danger-red);
+            border: 1.5px solid #e8c4c4;
+            padding: 0.5rem 1.2rem;
+            border-radius: 7px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .btn-ghost-danger:hover { background: #fdf0f0; border-color: var(--danger-red); color: var(--danger-red); }
+
+        /* ── FORMS ── */
+        .form-field { margin-bottom: 1.25rem; }
+
+        .form-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 0.45rem;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            color: var(--ink);
+            background: var(--cream);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            border-color: var(--amber);
+            box-shadow: 0 0 0 3px rgba(200,137,42,0.12);
+            background: #fff;
+        }
+
+        /* ── TABLE ── */
+        .lib-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .lib-table thead tr {
+            border-bottom: 2px solid var(--ink);
+        }
+
+        .lib-table thead th {
+            padding: 0.65rem 0.9rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .lib-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        .lib-table tbody tr:hover { background: var(--parchment); }
+
+        .lib-table td {
+            padding: 0.85rem 0.9rem;
+            vertical-align: middle;
+        }
+
+        /* ── STATUS BADGES ── */
+        .badge-status {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+        }
+
+        .badge-disponible { background: #e6f4ec; color: #2d7a4f; }
+        .badge-prestado   { background: #fff3e0; color: #b06000; }
+        .badge-reservado  { background: #e8eeff; color: #2c4db5; }
+        .badge-activo     { background: #fff3e0; color: #b06000; }
+        .badge-devuelto   { background: #e6f4ec; color: #2d7a4f; }
+        .badge-vencido    { background: #fdeaea; color: var(--danger-red); }
+
+        /* ── ALERTS ── */
+        .lib-alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .lib-alert-warning { background: #fff9ed; border: 1px solid #f0d080; color: #7a5a00; }
+        .lib-alert-info    { background: #eef4ff; border: 1px solid #c0d4ff; color: #2a4099; }
+        .lib-alert-danger  { background: #fdeaea; border: 1px solid #f0b0b0; color: #7a2020; }
+
+        /* ── SECTION TITLE ── */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ── DL (details list) ── */
+        .detail-list {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: 0.5rem 1.5rem;
+            font-size: 0.9rem;
+        }
+        .detail-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            padding-top: 0.1rem;
+        }
+        .detail-value { color: var(--ink); font-weight: 400; }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--ink);
+            color: #8a8078;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 1.25rem;
+            border-top: 3px solid var(--amber);
+            margin-top: auto;
+        }
+
+        /* ── Action buttons in table ── */
+        .action-group { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+        .btn-xs {
+            padding: 0.3rem 0.7rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: opacity 0.15s, transform 0.1s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-xs:hover { opacity: 0.85; transform: translateY(-1px); }
+        .btn-xs-info    { background: #e8f0ff; color: #2a4099; }
+        .btn-xs-warning { background: #fff3e0; color: #b06000; }
+        .btn-xs-danger  { background: #fdeaea; color: var(--danger-red); }
+
+        /* ── Search bar ── */
+        .search-row {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 1.75rem;
+        }
+        .search-row input {
+            flex: 1;
+            max-width: 360px;
+            padding: 0.6rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            background: var(--cream);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-row input:focus {
+            border-color: var(--amber);
+            box-shadow: 0 0 0 3px rgba(200,137,42,0.12);
+            background: #fff;
+        }
+
+        /* fade-in on load */
+        .page-wrapper { animation: fadeUp 0.35s ease both; }
+        @@keyframes fadeUp {
+            from { opacity:0; transform:translateY(10px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+    </style>
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-controller="Books" asp-action="Index">
+        <nav class="navbar">
+            <div class="navbar-inner">
+                <a class="navbar-brand" asp-controller="Books" asp-action="Index">
+                    <span class="brand-icon">📚</span>
                     Biblioteca
                 </a>
-
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Mostrar navegación">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Books" asp-action="Index">
-                                Home
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+                <ul class="nav-links">
+                    <li><a asp-controller="Books" asp-action="Index">Catálogo</a></li>
+                    <li><a asp-controller="Books" asp-action="Create">+ Nuevo libro</a></li>
+                </ul>
             </div>
         </nav>
     </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="page-wrapper">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Biblioteca NoSQL - Proyecto académico con ASP.NET Core MVC y Apache Cassandra
-        </div>
+    <footer>
+        &copy; 2026 &nbsp;·&nbsp; Biblioteca NoSQL &nbsp;·&nbsp; Proyecto académico con ASP.NET Core MVC y Apache Cassandra
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

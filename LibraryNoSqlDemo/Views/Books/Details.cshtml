@@ -1,95 +1,111 @@
-﻿@model LibraryNoSqlDemo.Models.BookDetailsViewModel
+@model LibraryNoSqlDemo.Models.BookDetailsViewModel
 
 @{
     ViewData["Title"] = "Detalle del libro";
+    var estadoBadge = Model.Book.Estado?.ToLower() switch {
+        "disponible" => "badge-disponible",
+        "prestado"   => "badge-prestado",
+        "reservado"  => "badge-reservado",
+        _            => ""
+    };
 }
 
-<h1>Detalle del libro</h1>
+<div class="page-header">
+    <h1>@Model.Book.Titulo</h1>
+    <a asp-action="Index" class="btn-outline-ink">← Catálogo</a>
+</div>
 
-<div class="card mb-4">
-    <div class="card-body">
-        <h4>@Model.Book.Titulo</h4>
+{{-- Info card --}}
+<div class="lib-card" style="margin-bottom:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <span class="badge-status @estadoBadge" style="font-size:0.85rem;padding:0.35rem 1rem;">@Model.Book.Estado</span>
+        <a asp-action="Edit" asp-route-id="@Model.Book.LibroId" class="btn-outline-ink" style="font-size:0.83rem;">✏️ Editar libro</a>
+    </div>
 
-        <dl class="row">
-            <dt class="col-sm-3">Código</dt>
-            <dd class="col-sm-9">@Model.Book.Codigo</dd>
+    <div class="detail-list">
+        <span class="detail-label">Código</span>
+        <span class="detail-value"><code style="font-size:0.88rem;">@Model.Book.Codigo</code></span>
 
-            <dt class="col-sm-3">Autor</dt>
-            <dd class="col-sm-9">@Model.Book.Autor</dd>
+        <span class="detail-label">Autor</span>
+        <span class="detail-value">@Model.Book.Autor</span>
 
-            <dt class="col-sm-3">Categoría</dt>
-            <dd class="col-sm-9">@Model.Book.Categoria</dd>
+        <span class="detail-label">Categoría</span>
+        <span class="detail-value">@Model.Book.Categoria</span>
 
-            <dt class="col-sm-3">Estado</dt>
-            <dd class="col-sm-9">@Model.Book.Estado</dd>
-
-            <dt class="col-sm-3">Fecha creación</dt>
-            <dd class="col-sm-9">@Model.Book.FechaCreacion.ToString("yyyy-MM-dd HH:mm")</dd>
-        </dl>
-
-        <a asp-action="Edit" asp-route-id="@Model.Book.LibroId" class="btn btn-warning">Editar libro</a>
-        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+        <span class="detail-label">Fecha de ingreso</span>
+        <span class="detail-value">@Model.Book.FechaCreacion.ToString("dd 'de' MMMM yyyy, HH:mm")</span>
     </div>
 </div>
 
-<h2>Registrar préstamo</h2>
+{{-- Loan form --}}
+<h2 class="section-title">Registrar préstamo</h2>
 
-<form asp-action="CreateLoan" method="post" class="mb-4">
-    <input type="hidden" asp-for="NewLoan.LibroId" value="@Model.Book.LibroId" />
+<div class="lib-card" style="max-width:580px;margin-bottom:2rem;">
+    <form asp-action="CreateLoan" method="post">
+        <input type="hidden" asp-for="NewLoan.LibroId" value="@Model.Book.LibroId" />
+        <input type="hidden" name="LibroId" value="@Model.Book.LibroId" />
 
-    <div class="mb-3">
-        <label asp-for="NewLoan.Estudiante" class="form-label">Estudiante</label>
-        <input asp-for="NewLoan.Estudiante" name="Estudiante" class="form-control" />
-    </div>
+        <div class="form-field">
+            <label asp-for="NewLoan.Estudiante">Estudiante</label>
+            <input asp-for="NewLoan.Estudiante" name="Estudiante" placeholder="Nombre del estudiante" />
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="NewLoan.Estado" class="form-label">Estado del préstamo</label>
-        <select asp-for="NewLoan.Estado" name="Estado" class="form-select">
-            <option value="Activo">Activo</option>
-            <option value="Devuelto">Devuelto</option>
-            <option value="Vencido">Vencido</option>
-        </select>
-    </div>
+        <div class="form-field">
+            <label asp-for="NewLoan.Estado">Estado del préstamo</label>
+            <select asp-for="NewLoan.Estado" name="Estado">
+                <option value="Activo">Activo</option>
+                <option value="Devuelto">Devuelto</option>
+                <option value="Vencido">Vencido</option>
+            </select>
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="NewLoan.Notas" class="form-label">Notas</label>
-        <textarea asp-for="NewLoan.Notas" name="Notas" class="form-control"></textarea>
-    </div>
+        <div class="form-field">
+            <label asp-for="NewLoan.Notas">Notas</label>
+            <textarea asp-for="NewLoan.Notas" name="Notas" rows="3" placeholder="Observaciones opcionales…"></textarea>
+        </div>
 
-    <input type="hidden" name="LibroId" value="@Model.Book.LibroId" />
+        <button type="submit" class="btn-amber">Guardar préstamo</button>
+    </form>
+</div>
 
-    <button type="submit" class="btn btn-primary">Guardar préstamo</button>
-</form>
-
-<h2>Historial de préstamos</h2>
+{{-- Loan history --}}
+<h2 class="section-title">Historial de préstamos</h2>
 
 @if (Model.Loans.Any())
 {
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Fecha préstamo</th>
-                <th>Estudiante</th>
-                <th>Estado</th>
-                <th>Notas</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var loan in Model.Loans)
-            {
+    <div class="lib-card" style="padding:0;overflow:hidden;">
+        <table class="lib-table">
+            <thead>
                 <tr>
-                    <td>@loan.FechaPrestamo.ToString("yyyy-MM-dd HH:mm")</td>
-                    <td>@loan.Estudiante</td>
-                    <td>@loan.Estado</td>
-                    <td>@loan.Notas</td>
+                    <th>Fecha préstamo</th>
+                    <th>Estudiante</th>
+                    <th>Estado</th>
+                    <th>Notas</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var loan in Model.Loans)
+                {
+                    var loanBadge = loan.Estado?.ToLower() switch {
+                        "activo"   => "badge-activo",
+                        "devuelto" => "badge-devuelto",
+                        "vencido"  => "badge-vencido",
+                        _          => ""
+                    };
+                    <tr>
+                        <td style="color:var(--muted);font-size:0.83rem;">@loan.FechaPrestamo.ToString("dd MMM yyyy, HH:mm")</td>
+                        <td style="font-weight:500;">@loan.Estudiante</td>
+                        <td><span class="badge-status @loanBadge">@loan.Estado</span></td>
+                        <td style="color:var(--muted);">@loan.Notas</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 else
 {
-    <div class="alert alert-info">
-        Este libro todavía no tiene préstamos registrados.
+    <div class="lib-alert lib-alert-info">
+        📖 Este libro todavía no tiene préstamos registrados.
     </div>
 }

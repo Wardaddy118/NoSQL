@@ -1,8 +1,16 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div style="text-align:center;padding:4rem 1rem 3rem;">
+    <div style="font-size:3.5rem;margin-bottom:1rem;">📚</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:700;margin-bottom:0.75rem;letter-spacing:-0.02em;">
+        Sistema de Biblioteca
+    </h1>
+    <p style="color:var(--muted);font-size:1.05rem;max-width:480px;margin:0 auto 2.5rem;">
+        Gestión de libros y préstamos con ASP.NET Core MVC y Apache Cassandra.
+    </p>
+    <a asp-controller="Books" asp-action="Index" class="btn-amber" style="font-size:1rem;padding:0.75rem 2rem;">
+        Ver catálogo →
+    </a>
 </div>
