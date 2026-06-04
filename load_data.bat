@@ -70,4 +70,3 @@ del datos_prueba.cql
 echo [OK] Datos de prueba cargados exitosamente.
 echo Ya puedes ir a la aplicacion web o a la terminal a revisarlos.
 echo.
-pause
