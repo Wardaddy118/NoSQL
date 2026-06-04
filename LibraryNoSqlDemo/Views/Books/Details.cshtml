@@ -15,7 +15,7 @@
     <a asp-action="Index" class="btn-outline-ink">← Catálogo</a>
 </div>
 
-{{-- Info card --}}
+@* Info card *@
 <div class="lib-card" style="margin-bottom:1.5rem;">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
         <span class="badge-status @estadoBadge" style="font-size:0.85rem;padding:0.35rem 1rem;">@Model.Book.Estado</span>
@@ -37,7 +37,7 @@
     </div>
 </div>
 
-{{-- Loan form --}}
+@* Loan form *@
 <h2 class="section-title">Registrar préstamo</h2>
 
 <div class="lib-card" style="max-width:580px;margin-bottom:2rem;">
@@ -68,7 +68,7 @@
     </form>
 </div>
 
-{{-- Loan history --}}
+@* Loan history *@
 <h2 class="section-title">Historial de préstamos</h2>
 
 @if (Model.Loans.Any())
